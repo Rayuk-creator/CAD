@@ -13,10 +13,29 @@ Da qui non ho potuto farlo: il collegamento a GitHub di Claude non permette di c
 1. Apri `https://github.com/Rayuk-creator/CAD` (dal telefono: nel browser, con «Versione desktop» se l'ingranaggio non si vede).
 2. A destra, accanto ad **About**, tocca l'**ingranaggio**.
 3. **Website:** `https://rayuk-creator.github.io/CAD/`
-4. **Topics** (uno alla volta, Invio dopo ciascuno; massimo 20):
+4. **Topics**: uno alla volta, con **Invio** dopo ciascuno (massimo 20). Niente spazi dentro un argomento: GitHub rifiuta il salvataggio («Repository topics must start with a lowercase letter…»).
 
 ```
-cad 3d-modeling parametric-modeling cad-software mechanical-engineering technical-drawing education school step dxf dwg stl webgl javascript html offline-first assembly free-software gpl3 italian
+cad
+3d-modeling
+parametric-modeling
+cad-software
+mechanical-engineering
+technical-drawing
+education
+school
+step
+dxf
+dwg
+stl
+webgl
+javascript
+html
+offline-first
+assembly
+free-software
+gpl3
+italian
 ```
 
 5. **Save changes.**
