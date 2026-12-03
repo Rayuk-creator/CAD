@@ -2899,6 +2899,47 @@ const pdfCheck = file => { try { return JSON.parse(require('child_process').exec
       && it.file === 'Progetto' && it.name === 'Parte1' && it.feats === en.feats && /Piano frontale/.test(it.tree) && /Estrusione1/.test(it.tree) && it.dc === ',';
     rec('Lingua: Progetto › Language: English traduce la pagina e tiene il progetto; poi si torna in italiano', ok, `${JSON.stringify(en)} ${JSON.stringify(it)} ${lerr.join()}`);
   } catch (e) { rec('Lingua: Progetto › Language: English traduce la pagina e tiene il progetto; poi si torna in italiano', false, e.message.split('\n')[0]); }
+
+  /* ---------- lingua: nomi degli accoppiamenti nell'albero (in inglese «Concentric1», come in SolidWorks; i nomi dei pezzi non si traducono) ---------- */
+  try {
+    const mateTree = async lang => {
+      const mc = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await mc.addInitScript(l => { try { localStorage.setItem('banco-cad-lang', l); } catch (e) { /* niente */ } }, lang);
+      const p = await mc.newPage(); const perr = []; p.on('pageerror', e => perr.push(e.message));
+      await p.goto('file://' + page_); await p.waitForFunction(() => window.App && App.r); await p.waitForTimeout(300);
+      await p.evaluate(() => {
+        const mk = (name, fill, depth) => { const d = Model.newDoc(); d.name = name; const s = Sketch.newSketch(); const pt = (x, y) => { const id = 'p' + s.next++; s.ents.push({ id, t: 'pt', x, y }); return id; }; fill(s, pt);
+          const a = f => { f.id = Model.uid(d, 'F'); f.name = Model.defaultName(d, f.type); d.features.push(f); return f.id; }; a({ type: 'extrude', sketch: a({ type: 'sketch', plane: { kind: 'std', id: 'top' }, sk: s }), end: 'blind', depth }); return d; };
+        const circ = (s, pt, x, y, r) => { const c = pt(x, y); s.ents.push({ id: 'c' + s.next++, t: 'ci', c, r }); };
+        const rect = (s, pt) => { const P = [[0, 0], [80, 0], [80, 50], [0, 50]].map(([x, y]) => pt(x, y)); for (let i = 0; i < 4; i++) s.ents.push({ id: 'l' + s.next++, t: 'ln', a: P[i], b: P[(i + 1) % 4] }); };
+        const a = mk('Piastra', (s, pt) => { rect(s, pt); circ(s, pt, 40, 25, 10); }, 10), b = mk('Perno', (s, pt) => circ(s, pt, 0, 0, 10), 30);
+        App.setProject({ doc: a, drawing: null, project: { active: 'p1', next: 3, assembly: null, parts: [{ id: 'p1' }, { id: 'p2', doc: b, drawing: null }] } }); App.regen(); App.asm.refreshPartSel();
+      });
+      await p.click('[data-ct="assembly"]'); await p.waitForTimeout(150);
+      for (const id of ['p1', 'p2']) { await p.click('[data-cmd="insertPart"]'); await p.click(`#asmParts [data-part="${id}"]`); await p.waitForTimeout(200); }
+      await p.evaluate(() => { App.change(() => { const a = App.project.assembly, rev = id => App.asm.infos.get(id).st.tags.list.find(t => t.kind === 'rev').name;
+        a.mates.push({ id: 'M90', name: 'Concentrico1', type: 'concentric', a: { inst: a.insts[0].id, k: 'face', name: rev('p1') }, b: { inst: a.insts[1].id, k: 'face', name: rev('p2') }, s: 1, side: 1, value: 0 },
+          { id: 'M91', name: 'Distanza1', type: 'distance', a: { inst: a.insts[0].id, k: 'plane', id: 'top' }, b: { inst: a.insts[1].id, k: 'plane', id: 'top' }, s: 1, side: 1, value: 10 }); }); });
+      await p.waitForTimeout(400);
+      const tree = await p.evaluate(() => ({ text: [...document.querySelectorAll('#tree .tmate .tl')].map(n => n.textContent), title: [...document.querySelectorAll('#tree .tmate')].map(n => n.title),
+        ok: App.asm.last.ok, missing: [...I18N.missing].filter(m => /Concentric|Distan|accoppiamenti/.test(m)) }));
+      // Elimina il perno (tasto destro): la conferma elenca i suoi accoppiamenti con i nomi tradotti
+      await p.click('#tree .tinst >> nth=1', { button: 'right' }); await p.waitForTimeout(100);
+      await p.locator('#ctx button').last().click(); await p.waitForTimeout(150);
+      const conf = await p.evaluate(() => document.querySelector('#modalBody').textContent);
+      await p.evaluate(() => App.closeModal()); const left = await p.evaluate(() => App.project.assembly.insts.length);
+      await mc.close();
+      return { ...tree, conf, left, errs: perr };
+    };
+    const en = await mateTree('en'), it = await mateTree('it');
+    const ok = en.ok && it.ok && !en.errs.length && !it.errs.length && en.left === 2 && it.left === 2 && !en.missing.length
+      && en.text[0] === 'Concentric1 (Piastra<1>, Perno<1>)' && en.text[1] === 'Distance1 10.00 mm (Piastra<1>, Perno<1>)'
+      && en.title[0] === 'Concentric1 between Piastra<1> and Perno<1>. Double-click to edit.' && en.title[1] === 'Distance1 10.00 mm between Piastra<1> and Perno<1>. Double-click to edit.'
+      && en.conf === 'Its mates also disappear: Concentric1, Distance1.'
+      && it.text[0] === 'Concentrico1 (Piastra<1>, Perno<1>)' && it.text[1] === 'Distanza1 10,00 mm (Piastra<1>, Perno<1>)'
+      && it.title[0] === 'Concentrico1 tra Piastra<1> e Perno<1>. Doppio clic per modificare.' && it.conf === 'Spariscono anche i suoi accoppiamenti: Concentrico1, Distanza1.';
+    rec('Lingua: nomi degli accoppiamenti tradotti nell\'albero, nel suggerimento e nella conferma (Concentric1, Distance1); pezzi e italiano invariati', ok, `${JSON.stringify(en)} ${JSON.stringify(it)}`);
+  } catch (e) { rec('Lingua: nomi degli accoppiamenti tradotti nell\'albero, nel suggerimento e nella conferma (Concentric1, Distance1); pezzi e italiano invariati', false, e.message.split('\n')[0]); }
   /* ---------- lingua: il Convertitore DWG → DXF in inglese (pulsante, scelta condivisa con il Banco CAD, frasi scritte dal codice) ---------- */
   try {
     const cctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, acceptDownloads: true });

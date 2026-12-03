@@ -98,6 +98,19 @@ Cose ancora da fare:
 5. **Sorgenti di occt-import-js «nello stesso posto»** (LGPL 2.1, punto 6d): **fatto** il 4 novembre con due fork (`Rayuk-creator/occt-import-js` e `Rayuk-creator/OCCT`, vedi `licenze/LEGGIMI.md`). Fatto il 4 novembre anche per libredwg-web 0.8.2 (`Rayuk-creator/libredwg-web`).
 9. **Materiale pronto il 3 dicembre 2026** (scelta dell'utente: prima AlternativeTo, poi l'installazione; nome «Banco CAD» confermato, icona «A» scelta, schermate rifatte in inglese): `tools/alternativeto/SCHEDA.md`. **Resta all'utente:** inserire la scheda con il suo account e scegliere tra revisione gratuita (molto lenta) e prioritaria (a pagamento). Testo di partenza: scheda AlternativeTo (la fa l'utente con il suo account; io preparo i testi in inglese: nome, descrizione breve e lunga, piattaforma «Online», categorie, alternative: SolidWorks, FreeCAD, Onshape, Tinkercad, Fusion; schermate da `docs/img`). **Rischio:** AlternativeTo rifiuta spesso i programmi non in inglese; per questo l'utente ha deciso il 5 novembre di tradurre prima tutto il programma (vedi in cima a questo file).
 
+## Far conoscere il Banco CAD: altre strade oltre ad AlternativeTo (ricerca del 3 dicembre 2026)
+
+Richiesta dell'utente: una soluzione alternativa ad AlternativeTo (la cui revisione gratuita è molto lenta). Controlli fatti il 3 dicembre sulle pagine dei siti; **nessuna strada ancora scelta dall'utente**.
+
+1. **GitHub stesso** (gratis, subito): il repository non ha argomenti («topics») né l'indirizzo del sito nella casella «About» (controllato con `gh api`). Aggiungerli lo fa trovare nelle ricerche di GitHub per argomento (cad, parametric-modeling, education…). Serve il permesso dell'utente: cambia la pagina pubblica del repository.
+2. **Catalogo di Developers Italia** (gratis, italiano, per la Pubblica Amministrazione: le scuole statali ne fanno parte). Accoglie anche software open source di terzi che può interessare la PA (area B). Serve il file `publiccode.yml` nel repository; la policy del 2020 dice che i software di terzi entrano con una Pull Request alla lista `thirdparty.yml` del repository developers-italia-backend, oppure se li trovano i gestori. Esclusi: software senza documentazione di installazione, incompleto, senza licenza aperta. **La procedura di oggi va verificata** (la policy è del 2020). La PA preferisce la licenza EUPL, ma accetta le licenze OSI (la GPL 3 lo è).
+3. **Show HN su Hacker News** (gratis, subito): per cose fatte da sé che si possono provare senza registrazione (il Banco CAD lo è). Serve un account; bisogna rispondere ai commenti (in inglese); vietato chiedere voti agli amici.
+4. **SourceForge** (gratis): importa il progetto da GitHub; catalogo grande di software open source, ma molti lo considerano superato.
+5. **SaaSHub** (gratis): approvazione a mano senza tempi dichiarati.
+- **Scartato:** OpenAlternative, ora solo a pagamento (da 97 dollari). Itch.io era già stato scartato dall'utente il 5 novembre.
+
+AlternativeTo resta possibile nella coda gratuita (non costa nulla aspettare): `tools/alternativeto/SCHEDA.md`.
+
 ## Tutela del nome e dell'autore (4 novembre 2026)
 
 Il marchio ora costa troppo. **Fatti:** condizioni aggiuntive GPL 3 sezione 7 (`CONDIZIONI-AGGIUNTIVE.md`), impronta SHA-256 di una frase nota solo all'autore (`IMPRONTA.md`). **Restano all'utente, se vuole:** archiviare il repository su Software Heritage, mandarsi una PEC con il file e l'impronta, conservare le prove del collegamento con «Rayuk-creator» e dell'uso del nome. Il deposito del marchio resta possibile più avanti.
@@ -106,5 +119,4 @@ Il marchio ora costa troppo. **Fatti:** condizioni aggiuntive GPL 3 sezione 7 (`
 
 - Sfondo del disegno: **fatti** il 3 novembre testi e quote, il 4 novembre tratteggi, tolleranze geometriche, MULTILEADER e tabelle (limite: le tabelle dei DWG dal 2010 in poi, che LibreDWG non scrive).
 - Convertitore DWG → DXF: **fatti** il 29 ottobre memoria iniziale 16 MB (invece di 1 GB), anteprima del disegno, più file in un solo .zip.
-- Nomi degli accoppiamenti non tradotti in inglese («Concentrico1» nell'albero): difetto trovato il 3 dicembre, da correggere (vedi `RIPARTENZA.md`, «Cose aperte»).
 - Le pagine pubblicate su claude.ai: «Banco CAD» (versione 26) e «Convertitore DWG → DXF» (versione 9), tutte e due del 13 novembre mattina, con l'inglese, sono condivise con chiunque abbia il link. La versione di riferimento resta `index.html` in questo repository.

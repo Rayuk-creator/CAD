@@ -132,6 +132,13 @@ rec('Testi di un SVG tradotti (tavola salvata), il resto non cambia',
     ['Sposta/Copia corpo', 'Move/Copy Bodies'], ['Elimina/Mantieni corpo', 'Delete/Keep Body'], ['Materiale <Non specificato>', 'Material <not specified>']];
   const wrongSW = sw.filter(([i, e]) => en.tr(i) !== e).map(([i, e]) => `${i} → ${en.tr(i)} (atteso ${e})`);
   rec('Nomi come nella versione inglese di SolidWorks (LPattern1, Cut-Sweep1, Material <not specified>…)', !wrongSW.length, wrongSW.join(' | '));
+  // nomi degli accoppiamenti: si fanno con MATE_LABEL + numero («Concentrico1» → «Concentric1», come in SolidWorks inglese)
+  const ml = /const MATE_LABEL = (\{[^}]*\});/.exec(page);
+  const SWM = { coincident: 'Coincident', concentric: 'Concentric', parallel: 'Parallel', perpendicular: 'Perpendicular', distance: 'Distance', angle: 'Angle', tangent: 'Tangent' };
+  const labels = ml ? vm.runInNewContext('(' + ml[1] + ')') : {};
+  const wrongM = Object.keys(SWM).flatMap(k => [1, 12].map(n => [labels[k] + n, SWM[k] + n])).filter(([i, e]) => en.user(i) !== e || it.user(i) !== i)
+    .map(([i, e]) => `${i} → ${en.user(i)} (atteso ${e})`);
+  rec('Nomi degli accoppiamenti come in SolidWorks inglese (Concentric1, Distance12…); in italiano non cambiano', ml && Object.keys(labels).length === 7 && !wrongM.length, wrongM.join(' | '));
 }
 
 const fail = rows.filter(x => !x).length;

@@ -834,6 +834,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Angolo iniziale": "Start angle",
     "Angolo totale": "Total angle",
     "Angolo tra le facce": "Angle between the faces",
+    "Angolo{#}": "Angle{}",
     "Annulla": "Cancel",
     "Annulla (Ctrl+Z)": "Undo (Ctrl+Z)",
     "Annulla (Esc)": "Cancel (Esc)",
@@ -951,6 +952,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Clic sulla parte di entità da togliere.": "Click the part of the entity to remove.",
     "Clic: esplodi o comprimi. Doppio clic: modifica i passi.": "Click: explode or collapse. Double-click: edit the steps.",
     "Coincidente": "Coincident",
+    "Coincidente{#}": "Coincident{}",
     "Collineare": "Collinear",
     "Colori del file": "File colors",
     "Comandi": "Commands",
@@ -981,6 +983,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Con una vista esplosa nell'assieme, qui si può mostrarla nell'assonometria.": "With an exploded view in the assembly, it can be shown here in the isometric view.",
     "Concentrica": "Concentric",
     "Concentrico": "Concentric",
+    "Concentrico{#}": "Concentric{}",
     "Condizione finale": "End Condition",
     "condizioni aggiuntive": "additional terms",
     "Conferma": "Confirm",
@@ -1082,6 +1085,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Distanza tra gli assi": "Distance between the axes",
     "Distanza tra le facce": "Distance between the faces",
     "Distanza uguale (45°)": "Equal distance (45°)",
+    "Distanza{#}": "Distance{}",
     "Distanze, diametri e angoli tra gli elementi selezionati": "Distances, diameters and angles between the selected entities",
     "Distinta base": "Bill of Materials",
     "Distinta base sopra il cartiglio": "Bill of materials above the title block",
@@ -1634,6 +1638,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Parallela": "Parallel",
     "Parallela (tutte)": "Parallel (all)",
     "Parallelo": "Parallel",
+    "Parallelo{#}": "Parallel{}",
     "Parametri": "Parameters",
     "Parete di rinforzo sottile da una linea aperta fino al pezzo": "Thin reinforcing wall from an open line to the part",
     "parte": "part",
@@ -1667,6 +1672,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Percorso scelto: {}": "Chosen path: {}",
     "Percorso: {}": "Path: {}",
     "Perpendicolare": "Perpendicular",
+    "Perpendicolare{#}": "Perpendicular{}",
     "Pezzo preso: un dito ruota, due dita spostano": "Part held: one finger rotates, two fingers pan",
     "Piani": "Planes",
     "Piani e origine": "Planes and origin",
@@ -2020,6 +2026,7 @@ label.chk .gl-i { margin-left: 2px; }
     "Taglio-Rivoluzione": "Cut-Revolve",
     "Taglio-Rivoluzione{#}": "Cut-Revolve{}",
     "Tangente": "Tangent",
+    "Tangente{#}": "Tangent{}",
     "TAV. 01": "DWG. 01",
     "tavola": "drawing",
     "Tavola": "Drawing",
@@ -13622,7 +13629,7 @@ self.postMessage({ hello: true });`;
         asm().mates = asm().mates.filter(m => !ms.includes(m));
         App.sel = [];
       });
-      if (ms.length) confirmModal('Eliminare ' + label(inst) + '?', 'Spariscono anche i suoi accoppiamenti: ' + ms.map(m => m.name).join(', ') + '.', 'Elimina', go);
+      if (ms.length) confirmModal('Eliminare ' + label(inst) + '?', 'Spariscono anche i suoi accoppiamenti: ' + I18N.keep(ms.map(m => I18N.user(m.name)).join(', ')) + '.', 'Elimina', go);
       else go();
     }
     function deleteMate(m) { App.change(() => { asm().mates = asm().mates.filter(x => x !== m); App.sel = []; }); }
@@ -13672,7 +13679,7 @@ self.postMessage({ hello: true });`;
       const a = asm();
       const node = (icon, text, o = {}) => {
         const n = el('div', { class: 'tnode' + (o.cls ? ' ' + o.cls : ''), role: 'treeitem', tabindex: '-1', title: o.title || '' });
-        n.innerHTML = `<span class="tg"></span><span class="ti">${App.ICON[icon] || ''}</span><span class="tl">${esc(text)}</span>${o.badge || ''}`;
+        n.innerHTML = `<span class="tg"></span><span class="ti">${App.ICON[icon] || ''}</span><span class="tl"${o.raw ? ' data-i18n="no"' : ''}>${esc(text)}</span>${o.badge || ''}`;   // raw: testo già nella lingua della pagina
         if (o.on) n.addEventListener('click', o.on);
         if (o.dbl) n.addEventListener('dblclick', o.dbl);
         if (o.ctx) n.addEventListener('contextmenu', e => { e.preventDefault(); o.ctx(e); });
@@ -13698,8 +13705,10 @@ self.postMessage({ hello: true });`;
         const ia = instById(m.a.inst), ib = instById(m.b.inst);
         const val = m.type === 'distance' ? ' ' + fmt(m.value) + ' mm' : m.type === 'angle' ? ' ' + fmt(m.value) + '°' : '';
         const sel = App.sel.some(x => x.kind === 'mate' && x.id === m.id);
-        t.append(node('mate', m.name + val + ' (' + (ia ? label(ia) : '?') + ', ' + (ib ? label(ib) : '?') + ')', {
-          cls: 'tchild tmate' + (sel ? ' sel' : '') + (m.suppressed ? ' sup' : '') + (err ? ' err' : ''), title: err || (m.name + val + ' tra ' + (ia ? label(ia) : '?') + ' e ' + (ib ? label(ib) : '?') + '. Doppio clic per modificare.'),
+        // nome tradotto («Concentrico1» → «Concentric1»); nomi dei componenti e valori restano come sono
+        const mn = I18N.user(m.name) + val, la = ia ? label(ia) : '?', lb = ib ? label(ib) : '?';
+        t.append(node('mate', mn + ' (' + la + ', ' + lb + ')', {
+          raw: true, cls: 'tchild tmate' + (sel ? ' sel' : '') + (m.suppressed ? ' sup' : '') + (err ? ' err' : ''), title: err || (I18N.keep(mn) + ' tra ' + I18N.keep(la) + ' e ' + I18N.keep(lb) + '. Doppio clic per modificare.'),
           badge: err ? `<span class="badge err" title="${esc(err)}">!</span>` : '',
           on: () => { App.sel = [{ kind: 'mate', id: m.id, label: m.name }, ...faceItems(m)]; App.recolor(); App.renderTree(); },
           dbl: () => openMate(m), ctx: e => mateMenu(e, m),
