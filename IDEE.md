@@ -96,7 +96,7 @@ L'utente vuole inserire il Banco CAD su **AlternativeTo**. Controllo fatto su tu
 Cose ancora da fare:
 
 5. **Sorgenti di occt-import-js «nello stesso posto»** (LGPL 2.1, punto 6d): **fatto** il 4 novembre con due fork (`Rayuk-creator/occt-import-js` e `Rayuk-creator/OCCT`, vedi `licenze/LEGGIMI.md`). Fatto il 4 novembre anche per libredwg-web 0.8.2 (`Rayuk-creator/libredwg-web`).
-9. **Dopo:** scheda AlternativeTo (la fa l'utente con il suo account; io preparo i testi in inglese: nome, descrizione breve e lunga, piattaforma «Online», categorie, alternative: SolidWorks, FreeCAD, Onshape, Tinkercad, Fusion; schermate da `docs/img`). **Rischio:** AlternativeTo rifiuta spesso i programmi non in inglese; per questo l'utente ha deciso il 5 novembre di tradurre prima tutto il programma (vedi in cima a questo file).
+9. **Materiale pronto il 3 dicembre 2026** (scelta dell'utente: prima AlternativeTo, poi l'installazione; nome «Banco CAD» confermato, icona «A» scelta, schermate rifatte in inglese): `tools/alternativeto/SCHEDA.md`. **Resta all'utente:** inserire la scheda con il suo account e scegliere tra revisione gratuita (molto lenta) e prioritaria (a pagamento). Testo di partenza: scheda AlternativeTo (la fa l'utente con il suo account; io preparo i testi in inglese: nome, descrizione breve e lunga, piattaforma «Online», categorie, alternative: SolidWorks, FreeCAD, Onshape, Tinkercad, Fusion; schermate da `docs/img`). **Rischio:** AlternativeTo rifiuta spesso i programmi non in inglese; per questo l'utente ha deciso il 5 novembre di tradurre prima tutto il programma (vedi in cima a questo file).
 
 ## Tutela del nome e dell'autore (4 novembre 2026)
 
@@ -106,4 +106,5 @@ Il marchio ora costa troppo. **Fatti:** condizioni aggiuntive GPL 3 sezione 7 (`
 
 - Sfondo del disegno: **fatti** il 3 novembre testi e quote, il 4 novembre tratteggi, tolleranze geometriche, MULTILEADER e tabelle (limite: le tabelle dei DWG dal 2010 in poi, che LibreDWG non scrive).
 - Convertitore DWG → DXF: **fatti** il 29 ottobre memoria iniziale 16 MB (invece di 1 GB), anteprima del disegno, più file in un solo .zip.
+- Nomi degli accoppiamenti non tradotti in inglese («Concentrico1» nell'albero): difetto trovato il 3 dicembre, da correggere (vedi `RIPARTENZA.md`, «Cose aperte»).
 - Le pagine pubblicate su claude.ai: «Banco CAD» (versione 26) e «Convertitore DWG → DXF» (versione 9), tutte e due del 13 novembre mattina, con l'inglese, sono condivise con chiunque abbia il link. La versione di riferimento resta `index.html` in questo repository.
