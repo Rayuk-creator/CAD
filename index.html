@@ -547,6 +547,7 @@ label.chk .gl-i { margin-left: 2px; }
     "«Filetto»: il volume sta tutto nella corona del filetto. Il filetto è solo indicato, quindi vite e foro si sovrappongono nel disegno: non è un errore di montaggio.": "“Thread”: the volume lies entirely in the thread ring. The thread is only cosmetic, so screw and hole overlap in the model: it is not an assembly error.",
     "«Forse solo contatto»: i pezzi importati sono fatti di triangoli, e uno strato così sottile può nascere solo da quelli. Controlla le misure nel programma d'origine.": "“Maybe just contact”: imported parts are made of triangles, and such a thin layer can only come from them. Check the dimensions in the original program.",
     "({} elementi selezionati)": "({} entities selected)",
+    "(assieme)": "(assembly)",
     "(filetto)": "(thread)",
     "(flessibile)": "(flexible)",
     "(forse solo contatto)": "(maybe just contact)",
@@ -13394,6 +13395,8 @@ self.postMessage({ hello: true });`;
     function ensureIds() { for (const a of allAsm()) if (!a.id) a.id = 'A' + (P().next++); }
     const instById = id => asm().insts.find(i => i.id === id);
     const label = inst => Assembly.instLabel(inst, partName(inst.part));
+    // nome mostrato nell'albero: i nomi del programma tradotti («Parte2<1>» → «Part2<1>»), quelli dell'utente come sono
+    const shownLabel = inst => Assembly.instLabel(inst, I18N.user(partName(inst.part)));
     // parti ricostruite: si rifà solo quella cambiata
     function refreshInfos() {
       syncActive();
@@ -13452,9 +13455,11 @@ self.postMessage({ hello: true });`;
       $('#menuFile [data-act="delPart"]').hidden = P().parts.length < 2;
       if (!multi) return;
       s.innerHTML = '';
-      for (const p of P().parts) s.append(el('option', { value: p.id }, p.doc.name || 'Parte'));
-      s.append(el('option', { value: 'asm' }, (asm() ? asm().name : 'Assieme') + ' (assieme)'));
-      for (const a of others()) s.append(el('option', { value: 'asm:' + a.id }, a.name + ' (assieme)'));
+      // voci già nella lingua della pagina: i nomi dell'utente restano come sono e non sono frasi da tradurre
+      const opt = (value, text) => el('option', { value, 'data-i18n': 'no' }, text), asmText = n => I18N.user(n) + ' ' + I18N.t('(assieme)');
+      for (const p of P().parts) s.append(opt(p.id, I18N.user(p.doc.name || 'Parte')));
+      s.append(opt('asm', asmText(asm() ? asm().name : 'Assieme')));
+      for (const a of others()) s.append(opt('asm:' + a.id, asmText(a.name)));
       s.value = App.mode === 'assembly' ? 'asm' : P().active;
     }
     function enter() {
@@ -13468,7 +13473,7 @@ self.postMessage({ hello: true });`;
       App.mode = 'assembly'; $('#app').dataset.mode = 'assembly';
       ctxLoad();
       App.sel = []; App.hover = null;
-      $('#docName').value = asm().name;
+      $('#docName').value = I18N.user(asm().name);
       App.setCmdTab('assembly');
       regen();
       App.r.fit();
@@ -13516,7 +13521,7 @@ self.postMessage({ hello: true });`;
       P().assembly = target;
       ctxLoad();
       App.sel = []; App.hover = null;
-      $('#docName').value = target.name;
+      $('#docName').value = I18N.user(target.name);
       regen(); App.r.fit(); refreshPartSel(); App.save();
     }
     function newAssembly() {
@@ -13685,7 +13690,7 @@ self.postMessage({ hello: true });`;
         if (o.ctx) n.addEventListener('contextmenu', e => { e.preventDefault(); o.ctx(e); });
         return n;
       };
-      t.append(node('assembly', a.name, { title: 'L\'assieme', ctx: e => showCtx(e.clientX, e.clientY, [['Nuovo assieme', () => newAssembly()], ...(others().length ? [['Elimina questo assieme', () => deleteAssembly()]] : [])]) }));
+      t.append(node('assembly', I18N.user(a.name), { raw: true, title: 'L\'assieme', ctx: e => showCtx(e.clientX, e.clientY, [['Nuovo assieme', () => newAssembly()], ...(others().length ? [['Elimina questo assieme', () => deleteAssembly()]] : [])]) }));
       t.append(node('insertPart', 'Componenti (' + a.insts.length + ')', { title: 'Le parti montate, ognuna con la sua posizione' }));
       if (!a.insts.length) t.append(el('p', { class: 'note' }, 'L\'assieme è vuoto: premi Inserisci parte.'));
       for (const inst of a.insts) {
@@ -13693,7 +13698,8 @@ self.postMessage({ hello: true });`;
         const pre = inst.fixed ? '(f) ' : dof ? '(-) ' : '';
         const sel = App.sel.some(s => s.kind === 'body' && s.id === inst.id);
         const title = inst.fixed ? 'Fissa: non si muove' : dof ? `Sotto definita: restano ${dof} gradi di libertà` : 'Definita: nessun grado di libertà';
-        t.append(node('extrude', pre + label(inst) + (flexOf(inst) ? ' (flessibile)' : ''), { cls: 'tchild tinst' + (sel ? ' sel' : ''), title: title + '. Doppio clic per aprire la parte.', on: e => App.select({ kind: 'body', id: inst.id, label: label(inst) }, e.ctrlKey || e.metaKey), dbl: () => openPart(inst.part), ctx: e => instMenu(e, inst) }));
+        // riga già nella lingua della pagina: (f) e (-) come in SolidWorks, nome del pezzo mai tra le frasi da tradurre
+        t.append(node('extrude', pre + shownLabel(inst) + (flexOf(inst) ? ' ' + I18N.t('(flessibile)') : ''), { raw: true, cls: 'tchild tinst' + (sel ? ' sel' : ''), title: title + '. Doppio clic per aprire la parte.', on: e => App.select({ kind: 'body', id: inst.id, label: label(inst) }, e.ctrlKey || e.metaKey), dbl: () => openPart(inst.part), ctx: e => instMenu(e, inst) }));
       }
       if (a.explode && a.explode.steps.length) {
         const on = Assembly.isExploded(a), n = a.explode.steps.length;
@@ -13705,8 +13711,8 @@ self.postMessage({ hello: true });`;
         const ia = instById(m.a.inst), ib = instById(m.b.inst);
         const val = m.type === 'distance' ? ' ' + fmt(m.value) + ' mm' : m.type === 'angle' ? ' ' + fmt(m.value) + '°' : '';
         const sel = App.sel.some(x => x.kind === 'mate' && x.id === m.id);
-        // nome tradotto («Concentrico1» → «Concentric1»); nomi dei componenti e valori restano come sono
-        const mn = I18N.user(m.name) + val, la = ia ? label(ia) : '?', lb = ib ? label(ib) : '?';
+        // nome tradotto («Concentrico1» → «Concentric1»); nomi dei componenti come nelle righe sopra (shownLabel), valori come sono
+        const mn = I18N.user(m.name) + val, la = ia ? shownLabel(ia) : '?', lb = ib ? shownLabel(ib) : '?';
         t.append(node('mate', mn + ' (' + la + ', ' + lb + ')', {
           raw: true, cls: 'tchild tmate' + (sel ? ' sel' : '') + (m.suppressed ? ' sup' : '') + (err ? ' err' : ''), title: err || (I18N.keep(mn) + ' tra ' + I18N.keep(la) + ' e ' + I18N.keep(lb) + '. Doppio clic per modificare.'),
           badge: err ? `<span class="badge err" title="${esc(err)}">!</span>` : '',
@@ -18823,7 +18829,7 @@ self.postMessage({ hello: true });`;
       setTimeout(() => App.setCmdTab(wasAsm ? 'assembly' : 'features'), 0);
       return;
     }
-    if (D.assembly()) { const n = document.querySelector('#docName'), sl = document.querySelector('#partSel'); n.value = D.assembly().doc.name; n.disabled = true; sl.value = 'asm'; }
+    if (D.assembly()) { const n = document.querySelector('#docName'), sl = document.querySelector('#partSel'); n.value = I18N.user(D.assembly().doc.name); n.disabled = true; sl.value = 'asm'; }
     active = true;
     App.mode = 'drawing';
     document.querySelector('#app').dataset.mode = 'drawing';

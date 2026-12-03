@@ -100,7 +100,13 @@ Cose ancora da fare:
 
 ## Far conoscere il Banco CAD: altre strade oltre ad AlternativeTo (ricerca del 3 dicembre 2026)
 
-Richiesta dell'utente: una soluzione alternativa ad AlternativeTo (la cui revisione gratuita è molto lenta). Controlli fatti il 3 dicembre sulle pagine dei siti; **nessuna strada ancora scelta dall'utente**.
+Richiesta dell'utente: una soluzione alternativa ad AlternativeTo (la cui revisione gratuita è molto lenta). Controlli fatti il 3 dicembre sulle pagine dei siti.
+
+**3 dicembre (dopo): l'utente ha scelto «fai punto 2», cioè tutte queste strade. Materiale pronto in `tools/divulgazione/CANALI.md`** (istruzioni e testi da incollare; ogni sito vuole l'account dell'utente) e `publiccode.yml` nella radice del repository. **Restano all'utente:**
+- GitHub, argomenti e indirizzo del sito nella casella «About»: da qui **non si può** (il collegamento a GitHub di Claude rifiuta le modifiche alle impostazioni del repository, errore 403); istruzioni nel file.
+- Developers Italia: controllare `publiccode.yml` con l'editor ufficiale (il programma di verifica non si scarica da questo ambiente: controllato a mano) e chiedere a quale repository mandare la Pull Request (la pagina di oggi dice «Pull Request», non dove; testo della domanda pronto). **Da decidere:** il contatto deve essere una persona vera; per ora c'è «Rayuk-creator».
+- Catalogo europeo EU OSS: stesso `publiccode.yml`; procedura da verificare.
+- Show HN, SourceForge, SaaSHub: testi pronti.
 
 1. **GitHub stesso** (gratis, subito): il repository non ha argomenti («topics») né l'indirizzo del sito nella casella «About» (controllato con `gh api`). Aggiungerli lo fa trovare nelle ricerche di GitHub per argomento (cad, parametric-modeling, education…). Serve il permesso dell'utente: cambia la pagina pubblica del repository.
 2. **Catalogo di Developers Italia** (gratis, italiano, per la Pubblica Amministrazione: le scuole statali ne fanno parte). Accoglie anche software open source di terzi che può interessare la PA (area B). Serve il file `publiccode.yml` nel repository; la policy del 2020 dice che i software di terzi entrano con una Pull Request alla lista `thirdparty.yml` del repository developers-italia-backend, oppure se li trovano i gestori. Esclusi: software senza documentazione di installazione, incompleto, senza licenza aperta. **La procedura di oggi va verificata** (la policy è del 2020). La PA preferisce la licenza EUPL, ma accetta le licenze OSI (la GPL 3 lo è).

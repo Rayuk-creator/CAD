@@ -31,7 +31,10 @@ const pdfCheck = file => { try { return JSON.parse(require('child_process').exec
   await ctx.addInitScript(PEZZI_JS);
   // TEST_LANG=en: la pagina in inglese (le prove che cercano testi italiani falliscono: serve per raccogliere le frasi non tradotte in TEST_MISSING)
   // TEST_LANG=check: la pagina resta in italiano (le prove valgono come sempre) e ogni testo che compare si cerca nel dizionario inglese
-  if (process.env.TEST_LANG) await ctx.addInitScript(l => { try { localStorage.setItem('banco-cad-lang', l); } catch (e) { /* niente */ } }, process.env.TEST_LANG);
+  // La lingua si scrive nel localStorage dalla pagina, non con addInitScript: uno script iniziale che tocca il localStorage
+  // (anche solo leggendolo) fa perdere a volte il salvataggio fatto alla chiusura della pagina che si ricarica
+  // (provato il 3 dicembre: 1 ricarica su 5 ritrovava il progetto vecchio). Erano le prove di ricarica instabili in modalità «check».
+  const setLang = async () => { if (process.env.TEST_LANG) await page.evaluate(l => localStorage.setItem('banco-cad-lang', l), process.env.TEST_LANG); };
   const page = await ctx.newPage(); PAGE = page;
   const MISSING = new Set();
   const grabMissing = () => page.evaluate(() => [...I18N.missing]).then(m => { m.forEach(x => MISSING.add(x)); if (process.env.TEST_MISSING) require('fs').writeFileSync(process.env.TEST_MISSING, JSON.stringify([...MISSING], null, 1)); }).catch(() => {});
@@ -42,9 +45,11 @@ const pdfCheck = file => { try { return JSON.parse(require('child_process').exec
   page.on('console', m => { if (m.text().startsWith('DIAG') || m.type() === 'warning' && !/GL Driver|WebGL|GroupMarker/.test(m.text())) console.log('   [pagina] ' + m.text().slice(0, 400)); if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|fonts\.g/.test(m.text() + JSON.stringify(m.location()))) errors.push('console: ' + m.text()); });
   await page.goto('file://' + page_);
   await page.waitForFunction(() => window.App && window.App.r, null, { timeout: 15000 });
+  if (process.env.TEST_LANG) { await setLang(); await page.reload(); await page.waitForFunction(() => window.App && window.App.r, null, { timeout: 15000 }); }
   await page.waitForTimeout(800);
   // chiudi eventuali finestre di benvenuto
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await setLang();   // la lingua delle prove resta per le ricariche
 
   /* ---------- 1. avvio ---------- */
   rec('Avvio della pagina senza errori', !errors.length, errors.join(' | '));
@@ -2940,6 +2945,40 @@ const pdfCheck = file => { try { return JSON.parse(require('child_process').exec
       && it.title[0] === 'Concentrico1 tra Piastra<1> e Perno<1>. Doppio clic per modificare.' && it.conf === 'Spariscono anche i suoi accoppiamenti: Concentrico1, Distanza1.';
     rec('Lingua: nomi degli accoppiamenti tradotti nell\'albero, nel suggerimento e nella conferma (Concentric1, Distance1); pezzi e italiano invariati', ok, `${JSON.stringify(en)} ${JSON.stringify(it)}`);
   } catch (e) { rec('Lingua: nomi degli accoppiamenti tradotti nell\'albero, nel suggerimento e nella conferma (Concentric1, Distance1); pezzi e italiano invariati', false, e.message.split('\n')[0]); }
+
+  /* ---------- lingua: righe dei componenti dell'assieme (nomi dell'utente come sono, nomi del programma tradotti, mai «frasi mancanti») ---------- */
+  try {
+    const compTree = async lang => {
+      const mc = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await mc.addInitScript(l => { try { localStorage.setItem('banco-cad-lang', l); } catch (e) { /* niente */ } }, lang);
+      const p = await mc.newPage(); const perr = []; p.on('pageerror', e => perr.push(e.message));
+      await p.goto('file://' + page_); await p.waitForFunction(() => window.App && App.r); await p.waitForTimeout(300);
+      await p.evaluate(() => {
+        const mk = (name, depth) => { const d = Model.newDoc(); d.name = name; const s = Sketch.newSketch(); const c = 'p' + s.next++; s.ents.push({ id: c, t: 'pt', x: 0, y: 0 }); s.ents.push({ id: 'c' + s.next++, t: 'ci', c, r: 10 });
+          const a = f => { f.id = Model.uid(d, 'F'); f.name = Model.defaultName(d, f.type); d.features.push(f); return f.id; }; a({ type: 'extrude', sketch: a({ type: 'sketch', plane: { kind: 'std', id: 'top' }, sk: s }), end: 'blind', depth }); return d; };
+        const a = mk('Piastra', 10), b = mk('Parte2', 30);   // «Piastra» scritto dall'utente, «Parte2» nome del programma
+        const I = Assembly.identity, top = Assembly.newAssembly('Assieme1'), sub = Assembly.newAssembly('Assieme2');
+        top.id = 'A1'; sub.id = 'A2'; Assembly.addInst(sub, 'p1', { pose: I() });
+        Assembly.addInst(top, 'p1', { pose: I() }); Assembly.addInst(top, 'p2', { pose: I() }); Assembly.addInst(top, 'A2', { pose: I(), flexible: true });
+        top.mates.push({ id: 'M90', name: 'Concentrico1', type: 'concentric', a: { inst: top.insts[0].id, k: 'origin' }, b: { inst: top.insts[1].id, k: 'origin' }, s: 1, side: 1, value: 0 });
+        App.setProject({ doc: a, drawing: null, project: { active: 'p1', next: 3, assembly: top, others: [sub], parts: [{ id: 'p1' }, { id: 'p2', doc: b, drawing: null }] } });
+        App.asm.enter();
+      });
+      await p.waitForTimeout(600);
+      const r = await p.evaluate(() => ({ root: document.querySelector('#tree .tl').textContent, insts: [...document.querySelectorAll('#tree .tinst .tl')].map(n => n.textContent),
+        mate: [...document.querySelectorAll('#tree .tmate .tl')].map(n => n.textContent), sel: [...document.querySelectorAll('#partSel option')].map(o => o.textContent), name: document.querySelector('#docName').value,
+        missing: [...I18N.missing].filter(m => /Piastra|Parte|Part2|Assieme|Assembly|flessibil|flexible|<1>/.test(m)) }));
+      await mc.close();
+      return { ...r, errs: perr };
+    };
+    const en = await compTree('en'), it = await compTree('it');
+    const ok = !en.errs.length && !it.errs.length && !en.missing.length && !it.missing.length
+      && en.root === 'Assembly1' && en.insts.length === 3 && en.insts[0] === '(f) Piastra<1>' && /^(\(-\) )?Part2<1>$/.test(en.insts[1]) && /^(\(-\) )?Assembly2<1> \(flexible\)$/.test(en.insts[2]) && en.mate[0] === 'Concentric1 (Piastra<1>, Part2<1>)'
+      && en.sel.join('|') === 'Piastra|Part2|Assembly1 (assembly)|Assembly2 (assembly)' && en.name === 'Assembly1'
+      && it.root === 'Assieme1' && it.insts[0] === '(f) Piastra<1>' && /^(\(-\) )?Parte2<1>$/.test(it.insts[1]) && /^(\(-\) )?Assieme2<1> \(flessibile\)$/.test(it.insts[2]) && it.mate[0] === 'Concentrico1 (Piastra<1>, Parte2<1>)'
+      && it.sel.join('|') === 'Piastra|Parte2|Assieme1 (assieme)|Assieme2 (assieme)' && it.name === 'Assieme1';
+    rec('Lingua: righe dei componenti dell\'assieme ed elenco delle parti (Piastra<1> come scritto, Parte2 → Part2, Assieme2 (flessibile) → Assembly2 (flexible)) senza frasi mancanti', ok, `${JSON.stringify(en)} ${JSON.stringify(it)}`);
+  } catch (e) { rec('Lingua: righe dei componenti dell\'assieme ed elenco delle parti (Piastra<1> come scritto, Parte2 → Part2, Assieme2 (flessibile) → Assembly2 (flexible)) senza frasi mancanti', false, e.message.split('\n')[0]); }
   /* ---------- lingua: il Convertitore DWG → DXF in inglese (pulsante, scelta condivisa con il Banco CAD, frasi scritte dal codice) ---------- */
   try {
     const cctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, acceptDownloads: true });
@@ -3062,7 +3101,12 @@ const pdfCheck = file => { try { return JSON.parse(require('child_process').exec
     rec('Lingua: il Glossario in inglese (comandi, ⓘ dei pannelli, finestrella, pannello, ricerca; i termini italiani portano alla stessa voce)', ok,
       `${r.out.slice(0, 6).join(' | ')} comandi ${r.tools}, titoli ${r.heads}; finestrella ${JSON.stringify(r.pop)}; pannello ${JSON.stringify(P)}; voci diverse ${r.same}; mancanti ${r.miss.slice(0, 4).join(' | ')}; errori ${gerr.join()}`);
   } catch (e) { rec('Lingua: il Glossario in inglese (comandi, ⓘ dei pannelli, finestrella, pannello, ricerca; i termini italiani portano alla stessa voce)', false, e.message.split('\n')[0]); }
-  if (process.env.TEST_LANG) await grabMissing();
+  if (process.env.TEST_LANG) {
+    // la pagina delle prove è ancora nella lingua chiesta (dopo tutte le ricariche): altrimenti il controllo delle frasi sarebbe a vuoto
+    const L = await page.evaluate(() => ({ check: I18N.check, en: I18N.en })).catch(e => ({ err: e.message }));
+    rec('Lingua delle prove (' + process.env.TEST_LANG + ') ancora attiva alla fine', process.env.TEST_LANG === 'check' ? L.check === true : process.env.TEST_LANG === 'en' ? L.en === true : true, JSON.stringify(L));
+    await grabMissing();
+  }
   await browser.close();
   const f = results.filter(r => !r.ok).length;
   console.log(`\n${results.length - f}/${results.length} superati`);

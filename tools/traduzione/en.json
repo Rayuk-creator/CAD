@@ -1317,6 +1317,7 @@
  "Nell'anteprima la crocetta rossa è il punto che andrà sull'origine dello schizzo. Togli la spunta ai <b>layer</b> che non servono (cartiglio, quote, squadratura). Le linee tratto-punto (assi) diventano <b>linee di mezzeria</b>, quelle tratteggiate <b>geometria di costruzione</b>. Gli estremi molto vicini vengono uniti e le entità doppie tolte. Se il file non dice l'unità si usano i millimetri. Va bene anche uno <b>.zip</b> con il DXF dentro (se ce n'è più di uno, scegli quale). I <b>DWG</b> di AutoCAD si leggono direttamente, compresi quelli di AutoCAD 2019–2025, che usano il formato 2018. Per salvare i DXF o convertire molti disegni insieme c'è il {}.": "In the preview the red cross is the point that will go on the sketch origin. Uncheck the <b>layers</b> you do not need (title block, dimensions, border). Dash-dot lines (axes) become <b>centerlines</b>, dashed ones <b>construction geometry</b>. Very close endpoints are joined and duplicate entities removed. If the file does not state the unit, millimeters are used. A <b>.zip</b> with the DXF inside also works (if there is more than one, choose which). AutoCAD <b>DWG</b> files are read directly, including those of AutoCAD 2019–2025, which use the 2018 format. To save the DXF files or convert many drawings at once there is the {}.",
  "(solo {}).": "(only {}).",
  "(flessibile)": "(flexible)",
+ "(assieme)": "(assembly)",
  "(filetto)": "(thread)",
  "(forse solo contatto)": "(maybe just contact)",
  "(usato da {})": "(used by {})",

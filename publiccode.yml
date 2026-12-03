@@ -1,0 +1,151 @@
+# Scheda del Banco CAD secondo lo standard publiccode.yml (Developers Italia,
+# catalogo europeo EU OSS). Informazioni: https://github.com/italia/publiccode.yml
+# Controllare con l'editor ufficiale: https://publiccode-editor.developers.italia.it/
+publiccodeYmlVersion: "0.4"
+
+name: Banco CAD
+url: "https://github.com/Rayuk-creator/CAD"
+landingURL: "https://rayuk-creator.github.io/CAD/"
+releaseDate: "2026-12-03"
+logo: docs/icona/icona.svg
+
+platforms:
+  - web
+
+categories:
+  - cad
+
+developmentStatus: stable
+softwareType: standalone/web
+
+intendedAudience:
+  scope:
+    - education
+    - manufacturing
+
+description:
+  it:
+    genericName: Modellatore 3D parametrico
+    shortDescription: >-
+      Modellatore 3D parametrico libero per la scuola, ispirato a SolidWorks,
+      in un'unica pagina HTML che funziona nel browser anche senza rete.
+    longDescription: |
+      **Banco CAD** è un modellatore 3D parametrico libero e gratuito pensato
+      per gli istituti tecnici (meccanica e meccatronica). Segue il modo di
+      lavorare di SolidWorks (schizzo quotato, funzione, albero, pannello delle
+      proprietà) e ne usa i nomi dei comandi, così quello che gli studenti
+      imparano vale anche nei CAD professionali.
+
+      Tutto il programma è **un solo file HTML**: si apre in Chrome, Edge o
+      Firefox su computer e tablet, senza installare nulla e senza account, e
+      funziona anche senza connessione. I progetti restano nel browser e si
+      possono esportare in un file. Il programma non raccoglie dati.
+
+      Cosa fa:
+
+      - schizzi con relazioni, quote e risolutore dei vincoli (sotto definito,
+        definito, sovradefinito a colori);
+      - estrusione, rivoluzione, sweep (anche lungo un'elica), loft, nervatura,
+        creazione guidata fori ISO, raccordi e smussi, serie, specchio, corpi
+        solidi multipli;
+      - proprietà di massa esatte con 13 materiali, misura e vista in sezione;
+      - assiemi con accoppiamenti, vista esplosa, distinta base, verifica delle
+        interferenze, viti, dadi e rondelle ISO;
+      - messa in tavola ISO (metodo E) con quote, sezioni e cartiglio, in PDF,
+        SVG e DXF;
+      - importazione di STEP, IGES, STL, OBJ, DXF e DWG; esportazione in STEP
+        (con piani, cilindri, coni, sfere e tori esatti) e STL;
+      - Guida passo passo (66 argomenti), Glossario (233 termini) e manuale PDF;
+      - interfaccia in italiano e in inglese;
+      - Autoverifica: i calcoli sono controllati da prove con valori calcolati
+        a mano.
+    documentation: "https://rayuk-creator.github.io/CAD/docs/Manuale-Banco-CAD.pdf"
+    features:
+      - Schizzi parametrici con relazioni, quote e risolutore dei vincoli
+      - Estrusione, rivoluzione, sweep, loft, nervatura, fori ISO, raccordi e smussi
+      - Corpi solidi multipli con Combina, Sposta/Copia ed Elimina corpo
+      - Proprietà di massa esatte con 13 materiali
+      - Assiemi con accoppiamenti, vista esplosa, distinta base e interferenze
+      - Viti, dadi e rondelle ISO da M3 a M20
+      - Messa in tavola ISO con quote, sezioni e cartiglio (PDF, SVG, DXF)
+      - Importazione STEP, IGES, STL, OBJ, DXF e DWG
+      - Esportazione STEP con superfici esatte e STL
+      - Funziona offline in un solo file HTML, senza installazione né account
+      - Guida, Glossario e manuale d'uso in italiano e in inglese
+    screenshots:
+      - docs/img/modello-3d.png
+      - docs/img/schizzo.png
+      - docs/img/messa-in-tavola.png
+      - docs/img/raccordi.png
+      - docs/img/guida.png
+  en:
+    genericName: Parametric 3D modeler
+    shortDescription: >-
+      Free, open-source parametric 3D CAD for schools that runs in the browser,
+      inspired by SolidWorks.
+    longDescription: |
+      **Banco CAD** is a free, open-source parametric 3D modeler made for
+      technical schools (mechanical and mechatronic engineering). It follows
+      the SolidWorks workflow (dimensioned sketch, feature, design tree,
+      property panel) and uses the command names of the English version of
+      SolidWorks, so what students learn carries over to professional CAD.
+
+      The whole program is **a single HTML file**. It runs in Chrome, Edge or
+      Firefox on computers and tablets, with nothing to install and no account,
+      and it also works offline. Projects are saved in the browser and can be
+      exported to a file. The program collects no data.
+
+      Main features:
+
+      - sketches with relations, smart dimensions and a constraint solver
+        (under defined, fully defined and over defined shown in color);
+      - extrude, revolve, sweep (also along a helix), loft, rib, ISO Hole
+        Wizard, fillets and chamfers, linear and circular patterns, mirror,
+        multibody parts;
+      - exact mass properties with 13 materials, measure tool and section view;
+      - assemblies with mates, exploded views, bill of materials, interference
+        detection and ISO screws, nuts and washers;
+      - ISO technical drawings (first-angle projection) with dimensions,
+        sections and title block, saved as PDF, SVG or DXF;
+      - import of STEP, IGES, STL, OBJ, DXF and DWG files; export to STEP (with
+        exact planes, cylinders, cones, spheres and tori) and STL;
+      - built-in Guide (66 step-by-step topics), Glossary (233 terms) and a PDF
+        user manual;
+      - interface in English and Italian;
+      - built-in self-check: the calculations are verified by automated tests
+        with values computed by hand.
+    documentation: "https://rayuk-creator.github.io/CAD/docs/Manual-Banco-CAD.pdf"
+    features:
+      - Parametric sketches with relations, smart dimensions and constraint solver
+      - Extrude, revolve, sweep, loft, rib, ISO Hole Wizard, fillets and chamfers
+      - Multibody parts with Combine, Move/Copy Bodies and Delete/Keep Body
+      - Exact mass properties with 13 materials
+      - Assemblies with mates, exploded views, bill of materials, interference check
+      - ISO screws, nuts and washers from M3 to M20
+      - ISO drawings with dimensions, sections and title block (PDF, SVG, DXF)
+      - Import of STEP, IGES, STL, OBJ, DXF and DWG
+      - STEP export with exact surfaces, and STL export
+      - Works offline from a single HTML file, no installation or account
+      - Guide, Glossary and user manual in English and Italian
+    screenshots:
+      - tools/alternativeto/schermate/1-part-modeling.png
+      - tools/alternativeto/schermate/2-sketch.png
+      - tools/alternativeto/schermate/3-drawing.png
+      - tools/alternativeto/schermate/4-helix-sweep.png
+      - tools/alternativeto/schermate/6-assembly-exploded.png
+
+legal:
+  license: GPL-3.0-or-later
+  mainCopyrightOwner: Rayuk-creator
+  repoOwner: Rayuk-creator
+
+maintenance:
+  type: community
+  contacts:
+    - name: Rayuk-creator
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - it
+    - en

@@ -6,3 +6,4 @@ tools/guide/out/
 tools/guide/*.log
 tools/guide/*.json
 tools/guide/__pycache__/
+tests/frasi-mancanti.json

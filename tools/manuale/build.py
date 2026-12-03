@@ -29,6 +29,8 @@ def H2(t):
     n[1]+=1;num=f'{n[0]}.{n[1]}';i=f's{n[0]}_{n[1]}';toc.append((2,num,t,i))
     return f'<h2 id="{i}"><span class="num">{num}</span> {html.escape(t)}</h2>'
 def fig(name,cap,cls=''):
+    # una schermata mancante (script delle schermate fallito a metà) fermerebbe solo l'immagine, in silenzio: meglio fermarsi
+    if not os.path.exists(f'{M}/img/{name}.png'): sys.exit(f'schermata mancante: img/{name}.png (guardare l\'uscita di schermate.js)')
     return f'<figure class="{cls}"><img src="img/{name}.png" alt="{html.escape(cap)}"><figcaption>{fmt(cap)}</figcaption></figure>'
 def P(s): return f'<p>{fmt(s)}</p>'
 def UL(L): return '<ul>'+''.join(f'<li>{fmt(x)}</li>' for x in L)+'</ul>'

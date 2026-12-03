@@ -33,10 +33,11 @@ await c.close();
 // assieme
 const c2=await b.newContext({viewport:{width:1280,height:780},deviceScaleFactor:1.5,colorScheme:'light'});const p=await c2.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('file://'+require('path').resolve(__dirname,'../../index.html')+(process.env.MANUALE_LINGUA==='en'?'?lang=en':''));await p.waitForFunction(()=>window.App&&App.r);await p.waitForTimeout(600);
-await p.evaluate(()=>{const mk=(name,fill,depth)=>{const d=Model.newDoc();d.name=name;const s=Sketch.newSketch();const pt=(x,y)=>{const id='p'+s.next++;s.ents.push({id,t:'pt',x,y});return id;};fill(s,pt);const a=(f)=>{f.id=Model.uid(d,'F');f.name=Model.defaultName(d,f.type);d.features.push(f);return f.id;};a({type:'extrude',sketch:a({type:'sketch',plane:{kind:'std',id:'top'},sk:s}),end:'blind',depth});return d;};
+// EN: nomi dei pezzi scritti dall'utente nella lingua del manuale (Plate e Pin in inglese)
+await p.evaluate(EN=>{const mk=(name,fill,depth)=>{const d=Model.newDoc();d.name=name;const s=Sketch.newSketch();const pt=(x,y)=>{const id='p'+s.next++;s.ents.push({id,t:'pt',x,y});return id;};fill(s,pt);const a=(f)=>{f.id=Model.uid(d,'F');f.name=Model.defaultName(d,f.type);d.features.push(f);return f.id;};a({type:'extrude',sketch:a({type:'sketch',plane:{kind:'std',id:'top'},sk:s}),end:'blind',depth});return d;};
 const circ=(s,pt,x,y,r)=>{const c=pt(x,y);s.ents.push({id:'c'+s.next++,t:'ci',c,r});};const rect=(s,pt)=>{const P=[[0,0],[80,0],[80,50],[0,50]].map(([x,y])=>pt(x,y));for(let i=0;i<4;i++)s.ents.push({id:'l'+s.next++,t:'ln',a:P[i],b:P[(i+1)%4]});};
-const a=mk('Piastra',(s,pt)=>{rect(s,pt);circ(s,pt,40,25,10);},10),bb=mk('Perno',(s,pt)=>circ(s,pt,0,0,10),30);a.material='s235';bb.material='al6082';
-App.setProject({doc:a,drawing:null,project:{active:'p1',next:3,assembly:null,parts:[{id:'p1'},{id:'p2',doc:bb,drawing:null}]}});App.regen();App.asm.refreshPartSel();App.r.setView(GLView.Renderer.viewQ('iso'));});
+const a=mk(EN?'Plate':'Piastra',(s,pt)=>{rect(s,pt);circ(s,pt,40,25,10);},10),bb=mk(EN?'Pin':'Perno',(s,pt)=>circ(s,pt,0,0,10),30);a.material='s235';bb.material='al6082';
+App.setProject({doc:a,drawing:null,project:{active:'p1',next:3,assembly:null,parts:[{id:'p1'},{id:'p2',doc:bb,drawing:null}]}});App.regen();App.asm.refreshPartSel();App.r.setView(GLView.Renderer.viewQ('iso'));},process.env.MANUALE_LINGUA==='en');
 const insert=async id=>{await p.click('[data-cmd="insertPart"]');await p.click(`#asmParts [data-part="${id}"]`);await p.waitForTimeout(200);await p.evaluate(()=>{App.r.setView(GLView.Renderer.viewQ('iso'));App.r.fit();});await p.waitForTimeout(700);};
 const P=async(n,f)=>{try{await f();}catch(e){console.log('FALLITO',n,e.message.split('\n')[0]);await p.evaluate(()=>{try{App.closeModal&&App.closeModal();if(App.pm)App.closePM(false);}catch(x){}});}};
 await p.click('[data-ct="assembly"]');await p.waitForTimeout(200);await insert('p1');await insert('p2');await shot('assieme-inserito',p);
